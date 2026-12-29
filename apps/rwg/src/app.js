@@ -109,7 +109,7 @@ export class WorkPage extends Element {
             <label><input class="check" type="checkbox" checked={true} data-index={i}/>{name}</label>
           )}
           <div class="compare">Compare to previous period
-            <label class="switch"><input id="compare" type="checkbox"/><i/></label>
+            <label class="switch"><input id="compare" type="checkbox" aria-label="Compare to previous period"/><i/></label>
           </div>
           <div class="buttons"><button id="reset">Reset</button><button>Apply</button></div>
         </div>

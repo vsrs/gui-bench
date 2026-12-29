@@ -119,3 +119,53 @@ fn manual_window_uses_desktop_title() {
         })
         .unwrap();
 }
+
+#[test]
+fn switches_show_keyboard_focus_on_the_visible_track() {
+    use rwg::events::{Code, NamedKey};
+    rwg::set_diagnostics(Diagnostics);
+    open(Scenario::App { count: 30 }, true)
+        .with_document(|doc| {
+            doc.set_viewport(Size::new(1280., 800.));
+            pump(doc);
+            let mods = Modifiers::default();
+            for (id, track) in [
+                ("#live", "header .switch i"),
+                ("#compare", ".compare .switch i"),
+            ] {
+                let input = doc.query(id).unwrap();
+                let ring = |doc: &Document| {
+                    doc.computed_style(doc.query(track).unwrap())
+                        .unwrap()
+                        .rare()
+                        .outline_width
+                };
+                let normal = ring(doc);
+                for _ in 0..24 {
+                    doc.key_down(NamedKey::Tab, Code::Tab, mods, false);
+                    doc.key_up(NamedKey::Tab, Code::Tab, mods);
+                    doc.pump(&mut rwg::CrudeText);
+                    if doc.focused() == Some(input) {
+                        break;
+                    }
+                }
+                assert_eq!(doc.focused(), Some(input), "{id}");
+                pump(doc);
+                assert_eq!(ring(doc), 2., "{id}");
+                doc.key_down(' ', Code::Space, mods, false);
+                doc.key_up(' ', Code::Space, mods);
+                pump(doc);
+                assert_eq!(doc.query(&format!("{id}:checked")), Some(input));
+                assert_eq!(ring(doc), 2.);
+                if std::env::var_os("RWG_SNAPSHOT").is_some() {
+                    let shot = rwg::linux::snapshot(doc, Size::new(1280., 800.), 1.).unwrap();
+                    std::fs::write(format!("target/focus-{}.rgba", &id[1..]), shot.rgba).unwrap();
+                }
+                doc.key_down(NamedKey::Tab, Code::Tab, mods, false);
+                doc.key_up(NamedKey::Tab, Code::Tab, mods);
+                pump(doc);
+                assert_eq!(ring(doc), normal);
+            }
+        })
+        .unwrap();
+}
