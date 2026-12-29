@@ -20,7 +20,8 @@ just build-app gpui-kit
 just run --frameworks rwg,zgui,gpui-kit
 ```
 
-The measured binary enables only the Wayland host. Set RWG_GL_TRACE=1 for
+The measured binary uses Wayland for windowing, OpenGL for rendering and
+EGL for context management. Set RWG_GL_TRACE=1 for
 a diagnostic run and check the app log for the renderer. Software rendering
 is useful for verification. Keep those runs separate from GPU results.
 

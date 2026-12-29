@@ -68,7 +68,7 @@ To keep a run short:
 | dioxus | dioxus-native 0.8.0-alpha.4 (Blitz) | vello-gpu, wgpu |
 | lorelei | lorelei at `17635c1` (its crates are still named `bough`) | CPU, `wl_shm` buffers |
 | tauri | Tauri 2.13.0 with SolidJS 1.9.20, as the web-stack reference | WebKitGTK 2.52 |
-| rwg | [rwg 0.1.2](apps/rwg/README.md) | OpenGL, EGL |
+| rwg | [rwg 0.1.2](apps/rwg/README.md) | OpenGL (EGL) |
 
 Editions are other builds of an app:
 
