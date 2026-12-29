@@ -135,17 +135,23 @@ fn app(count: usize) -> String {
     )
 }
 
-fn open(s: Scenario) -> Window {
+fn open(s: Scenario, benchmark: bool) -> Window {
     rwg::register_scheme(AppSchemeHandler::new(Assets));
     let body = match s {
         Scenario::App { count } => app(count),
         Scenario::List { .. } => list::page(),
     };
-    let html = format!(
-        "<title><span role=label>{}</span></title><style>{}</style>{body}",
-        s.title(),
-        include_str!("style.css")
-    );
+    // A plain title lets the desktop supply its usual window decorations.
+    // In fakeland every pixel of the surface belongs to the measured viewport.
+    let title = if benchmark {
+        format!(
+            "<title class=benchmark><span role=label>{}</span></title>",
+            s.title()
+        )
+    } else {
+        format!("<title>{}</title>", s.title())
+    };
+    let html = format!("{title}<style>{}</style>{body}", include_str!("style.css"));
     Window::builder()
         .size(dashboard::WINDOW.0, dashboard::WINDOW.1)
         .base_url(rwg::Url::parse("app:///index.html").unwrap())
@@ -163,7 +169,7 @@ fn main() {
         eprintln!("{e}\n{}", cli::USAGE);
         std::process::exit(2)
     });
-    open(s);
+    open(s, std::env::var("RWG_GUI_BENCH").as_deref() == Ok("1"));
     rwg::run().expect("Wayland event loop");
 }
 

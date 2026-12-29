@@ -28,8 +28,9 @@ impl rwg::DiagnosticSink for Diagnostics {
 }
 fn check(s: Scenario) {
     rwg::set_diagnostics(Diagnostics);
-    open(s)
+    open(s, true)
         .with_document(|doc| {
+            assert!(doc.title_chrome_mode().is_some());
             let size = Size::new(1280., 800.);
             doc.set_viewport(size);
             pump(doc);
@@ -106,4 +107,15 @@ fn dashboard_input() {
 #[test]
 fn virtual_rows() {
     check(Scenario::List { count: 10000 })
+}
+
+#[test]
+fn manual_window_uses_desktop_title() {
+    let s = Scenario::App { count: 30 };
+    open(s, false)
+        .with_document(|doc| {
+            assert_eq!(doc.title().as_deref(), Some(s.title()));
+            assert!(doc.title_chrome_mode().is_none());
+        })
+        .unwrap();
 }

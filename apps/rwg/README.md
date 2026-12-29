@@ -34,8 +34,13 @@ is useful for verification. Keep those runs separate from GPU results.
 - The list uses a native virtual table. Eight named templates cover the
   repeating avatar and status colors. The Rust data source sorts the full
   index vector with list_order and materializes only requested ranges.
-- The menu and switches are described in IDIOMS.md. The custom title has
-  zero height so the Wayland surface matches the scenario viewport.
+- The menu and switches are described in IDIOMS.md. The runner sets
+  `RWG_GUI_BENCH=1` for rwg so the entire Wayland surface matches the
+  measured viewport. Launching the app directly uses a standard title bar.
+
+For an interactive preview from apps/rwg, run
+`cargo run --locked -- --scenario app --rows 300` on Wayland or
+`cargo run --locked --features rwg/x11 -- --scenario app --rows 300` on X11.
 
 Run `cargo test --locked` in apps/rwg for the shared tests and headless
 input checks. With an X11 display, `RWG_SNAPSHOT=1 cargo test --locked

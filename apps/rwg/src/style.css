@@ -1,6 +1,6 @@
 /* Use the full Wayland surface for content, including the first 36 pixels. */
-title { display:block; height:0; overflow:hidden }
-title span { display:none }
+title.benchmark { display:block; height:0; overflow:hidden }
+title.benchmark span { display:none }
 * { box-sizing:border-box }
 html, body { height:100%; margin:0; font:14px sans-serif; color:#111827 }
 body { display:flex; background:#f3f4f6 }
