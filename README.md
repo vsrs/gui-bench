@@ -58,6 +58,7 @@ To keep a run short:
 
 | Name | Stack | Renderer |
 |---|---|---|
+| rwg | [rwg 0.1.2](apps/rwg/README.md) | OpenGL, EGL |
 | zgui | zgui, branch `main` | wgpu |
 | gpui-kit | gpui-kit 0.11.0 (GPUI, gpui-component) | wgpu |
 | freya | freya 0.6.0-alpha.2 | Skia, Vulkan |

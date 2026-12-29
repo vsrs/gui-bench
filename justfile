@@ -2,7 +2,7 @@
 default: build run plots
 
 # The framework apps under `apps/`.
-apps := "zgui gpui-kit gpui-kit-fast freya vizia floem iced egui dioxus lorelei tauri"
+apps := "rwg zgui gpui-kit gpui-kit-fast freya vizia floem iced egui dioxus lorelei tauri"
 
 # Memory limits: the runner and the apps it launches, and one app build. Each runs in its own
 # systemd scope without swap, so a runaway process is killed there instead of stalling the host.
@@ -46,7 +46,8 @@ build-min:
 # Build one app for the smallest binary into `target/<dir>/<app>-bench`.
 build-min-app name dir="min" features="":
     cd apps/{{name}} && if [ -f ui/package.json ]; then (cd ui && npm ci && npm run build); fi
-    cd apps/{{name}} && host=$(rustc -vV | sed -n 's/^host: //p') && \
+    if [ "{{name}}" = rwg ]; then export RUSTUP_TOOLCHAIN=nightly-2026-10-17; fi; \
+        cd apps/{{name}} && host=$(rustc -vV | sed -n 's/^host: //p') && \
         env {{min_profile}} {{limit}}{{build_mem}} cargo build --release {{features}} \
             --target-dir target/{{dir}} --target $host {{min_std}} && \
         cp target/{{dir}}/$host/release/{{name}}-bench target/{{dir}}/{{name}}-bench

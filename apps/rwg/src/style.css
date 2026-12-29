@@ -1,0 +1,102 @@
+/* Use the full Wayland surface for content, including the first 36 pixels. */
+title { display:block; height:0; overflow:hidden }
+title span { display:none }
+* { box-sizing:border-box }
+html, body { height:100%; margin:0; font:14px sans-serif; color:#111827 }
+body { display:flex; background:#f3f4f6 }
+button { border:0; background:#4f46e5; color:white; border-radius:8px; padding:0; height:36px; width:100px; font-weight:600 }
+aside { width:240px; flex:none; background:#111827; color:white; display:flex; flex-direction:column }
+.brand, footer, nav button, header, .customer, .row, .heading, .compare, .filters label { display:flex; align-items:center }
+.brand { padding-left:20px; height:64px; gap:12px; font-size:16px; font-weight:600 }
+.brand i { width:28px; height:28px; background:#6366f1; border-radius:8px }
+nav { padding:16px 12px }
+nav button { width:216px; height:40px; margin-bottom:4px; background:transparent; color:#d1d5db; font-weight:400; padding:0 12px 0 16px; gap:12px }
+nav button:hover { background:#374151 }
+nav button.active { background:#1f2937; color:white }
+nav i { width:16px; height:16px; border-radius:4px; background:#4b5563 }
+.active i { background:#818cf8 }
+nav b { margin-left:auto; background:#ef4444; color:white; font-size:12px; padding:0 7px; line-height:20px; border-radius:10px }
+footer { margin-top:auto; height:80px; padding:20px 20px 28px; gap:12px; border-top:1px solid #1f2937 }
+small { display:block; font-size:12px; color:#9ca3af }
+.avatar { display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:none; background:#f59e0b; color:white; font-size:13px; font-weight:600; border-radius:50% }
+footer .avatar { width:32px; height:32px }
+main, .list { display:flex; flex:1; min-width:0; flex-direction:column; position:relative }
+header { height:64px; flex:none; background:white; border-bottom:1px solid #e5e7eb; padding:0 24px }
+#title { font-size:20px; flex:1 }
+#search { width:280px; min-width:0; height:36px; padding:0 12px; border:1px solid #d1d5db; background:#f9fafb; border-radius:8px; margin-right:20px }
+.switch, .filters .switch { display:block; position:relative; width:40px; height:22px; flex:none }
+.switch input { position:absolute; top:0; left:0; margin:0; width:40px; height:22px; opacity:0 }
+.switch i { display:block; background:#d1d5db; border-radius:11px; height:22px; padding:2px; pointer-events:none }
+.switch i::before { content:""; display:block; width:18px; height:18px; border-radius:9px; background:white }
+.switch.enabled i { background:#4f46e5; padding-left:20px }
+.slot { width:84px; padding-left:24px; flex:none }
+#spinner { display:none; width:24px; height:24px; border-radius:6px; background:#4f46e5 }
+#spinner.on { display:block; animation:turn 1s linear infinite }
+@keyframes turn { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
+#export { width:96px; margin-right:24px; flex:none }
+#menu { display:none; position:absolute; top:54px; right:20px; z-index:5; width:160px; padding:4px; border:1px solid #e5e7eb; border-radius:8px }
+#menu.open { display:block }
+#menu button { width:100%; padding-left:12px; background:white; color:#111827; text-align:left; font-weight:400; border-radius:6px }
+#menu button:hover { background:#f3f4f6 }
+#content, #port { overflow:auto; flex:1; min-height:0 }
+#content { padding:24px 10px 24px 24px }
+work-page, metrics-row, orders-card, revenue-chart { display:block }
+.card, #menu { background:white; box-shadow:0 4px 12px rgba(17,24,39,0.1) }
+.card { border-radius:12px; position:relative }
+.metrics, .middle { display:flex; gap:16px; margin-bottom:16px }
+.metric { flex:1; min-width:0; height:112px; padding:18px 20px; font-size:13px; color:#6b7280 }
+.metric strong, .delta { position:absolute; left:20px }
+.metric strong { top:40px; color:#111827; font-size:24px }
+.delta, .pill { display:inline-block; padding:0 8px; font-size:12px; font-weight:600; line-height:22px; border-radius:11px }
+.delta { top:78px; color:#166534; background:#dcfce7 }
+.down { color:#991b1b; background:#fee2e2 }
+.spark { position:absolute; right:20px; bottom:20px; display:flex; align-items:flex-end; gap:3px }
+.spark i { width:6px; background:#c7d2fe; border-radius:2px }
+revenue-chart { flex:1; min-width:0 }
+.chart, .filters { padding:20px; height:320px }
+.middle strong { font-size:16px; font-weight:600 }
+.segments { position:absolute; top:16px; right:20px; display:flex; background:#f3f4f6; padding:2px; border-radius:8px }
+.segments button { width:64px; height:28px; color:#6b7280; background:transparent; font-size:13px; border-radius:6px }
+.segments .selected { color:#111827; background:white; box-shadow:0 1px 3px rgba(17,24,39,0.25) }
+.plot { display:flex; position:absolute; top:72px; left:20px; right:20px; height:228px }
+.grid { position:absolute; width:100%; background:#eef0f3; height:1px }
+.bar { flex:1; display:flex; align-items:flex-end; justify-content:center; gap:2px }
+.bar i { width:68%; background:#6366f1; border-radius:4px }
+.bar .prev, .bar .prev + i { width:32% }
+.bar .prev { background:#c7d2fe }
+.filters { width:336px; flex:none }
+.filters strong { display:block; height:36px }
+.filters label { height:32px; gap:10px }
+.check { margin:0; width:18px; height:18px }
+.compare { margin-top:12px; height:28px; justify-content:space-between }
+.buttons { display:flex; justify-content:flex-end; gap:12px; margin-top:40px }
+#reset { background:white; color:#111827; border:1px solid #d1d5db }
+.heading { height:44px; flex:none; border-bottom:1px solid #e5e7eb; background:#f9fafb; color:#6b7280; font-size:12px; font-weight:600 }
+.orders .heading { border-radius:12px 12px 0 0 }
+.heading, .row { padding:0 24px; white-space:nowrap }
+.heading span:first-child, .row > span { width:116px; flex:none; color:#6b7280 }
+.heading span:nth-child(2), .row .customer { width:300px; flex:none }
+.heading span:nth-child(3), .row > div:nth-child(3) { width:160px; flex:none }
+#sort, .row strong { margin-left:auto; width:120px; text-align:right; font-weight:600 }
+#sort { background:transparent; color:#6b7280; font-size:12px }
+#sort.sorted { color:#4f46e5 }
+.row, td { height:52px; border-bottom:1px solid #f3f4f6 }
+.row:hover, tr:hover td { background:#eef2ff }
+.customer { gap:12px }
+.customer .avatar { width:28px; height:28px; font-size:11px }
+.pill { padding:0 10px }
+.track, .gauge { width:120px; height:6px; background:#e5e7eb; border-radius:3px }
+.track div, .gauge bar { height:6px; background:#4f46e5; border-radius:3px }
+.gauge { behavior:progress; border:0; padding:0; pointer-events:none }
+#port { background:white }
+table { width:100% }
+td { padding:0; vertical-align:middle; white-space:nowrap }
+td:first-child { width:140px; max-width:140px; padding-left:24px; color:#6b7280 }
+td:nth-child(2) { width:300px; max-width:300px }
+td:nth-child(3) { width:160px; max-width:160px }
+td:nth-child(4) { width:144px; max-width:144px }
+td:last-child { padding-right:24px; text-align:right; font-weight:600 }
+.message { padding:16px 20px; display:flex; gap:12px; margin-bottom:12px; line-height:20px }
+.message > div { flex:1; min-width:0 }
+.time { margin-left:8px; color:#6b7280; font-size:13px }
+.empty { padding-top:48px; color:#6b7280; text-align:center }

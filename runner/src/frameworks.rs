@@ -111,6 +111,19 @@ const DIOXUS: &[(&str, &str)] = &[(
 /// Every known framework and edition.
 pub const ALL: &[Framework] = &[
     Framework {
+        name: "rwg",
+        app: "rwg",
+        package: "rwg",
+        build: "",
+        marks: false,
+        default: true,
+        full: true,
+        flags: &[
+            ("switch", "the app styles a checkbox as a switch"),
+            ("menu", "the app positions a panel of buttons under Export"),
+        ],
+    },
+    Framework {
         name: "zgui",
         app: "zgui",
         package: "zgui",

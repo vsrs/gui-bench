@@ -1,0 +1,18 @@
+[package]
+name = "rwg-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+license = "Apache-2.0"
+
+[workspace]
+
+[dependencies]
+rwg = { version = "=0.1.2", default-features = false, features = ["wayland", "native-modules", "js-macros", "table"] }
+
+[profile.release]
+debug = 1
+
+[dev-dependencies]
+rwg = { version = "=0.1.2", default-features = false, features = ["x11"] }

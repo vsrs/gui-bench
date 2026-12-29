@@ -1,0 +1,47 @@
+# rwg
+
+The dependency is pinned to rwg 0.1.2 on crates.io. The application uses
+stable Rust 1.98 or later. Its toolchain override applies only in this
+directory. Build from the repository root with the usual Linux prerequisites
+for gui-bench and rwg (including Wayland, EGL, Fontconfig, FreeType,
+HarfBuzz, xkbcommon and the GBM development files).
+
+```sh
+just build-app rwg
+just quick --frameworks rwg
+```
+
+For a comparison, build the other apps on the same host and run them in
+one matrix. Use the same CPU governor and display settings for every cell.
+
+```sh
+just build-app zgui
+just build-app gpui-kit
+just run --frameworks rwg,zgui,gpui-kit
+```
+
+The measured binary enables only the Wayland host. Set RWG_GL_TRACE=1 for
+a diagnostic run and check the app log for the renderer. Software rendering
+is useful for verification. Keep those runs separate from GPU results.
+
+## Implementation
+
+- The app uses shared/dashboard.rs for data and queries. A native Rust ES
+  module exposes the order store, messages, chart and metrics to JSX
+  components. The module script is embedded as bytecode in release builds.
+  All matching orders are real keyed DOM rows. The live timer updates the
+  metrics separately from the CSS spinner animation.
+- The list uses a native virtual table. Eight named templates cover the
+  repeating avatar and status colors. The Rust data source sorts the full
+  index vector with list_order and materializes only requested ranges.
+- The menu and switches are described in IDIOMS.md. The custom title has
+  zero height so the Wayland surface matches the scenario viewport.
+
+Run `cargo test --locked` in apps/rwg for the shared tests and headless
+input checks. With an X11 display, `RWG_SNAPSHOT=1 cargo test --locked
+-- --test-threads=1` also saves raw 1280x800 RGBA frames under target/.
+The test-only X11 feature provides the Linux snapshot API.
+
+For the optional size-only build, install the same newer nightly as the
+Lorelei app with `rustup toolchain install nightly-2026-10-17 --component rust-src`.
+The size recipe uses this toolchain for the unstable build-std flag.

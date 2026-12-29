@@ -1,0 +1,4 @@
+# The repository nightly predates rwg's MSRV of 1.98.
+[toolchain]
+channel = "stable"
+profile = "minimal"

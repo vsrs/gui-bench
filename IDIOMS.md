@@ -40,6 +40,8 @@ Flagged parts carry their name in `run.json`.
 
 | Framework | Part | Flag | What the app does, and why |
 |---|---|---|---|
+| rwg | switch | `switch` | A checkbox drives the track and knob in CSS. |
+| rwg | export menu | `menu` | A panel of buttons opens below Export. |
 | egui | switch | `switch` | egui has no switch. The compare and live switches are the `toggle_switch` of the egui demo. |
 | egui | spinner, live timer | – | Immediate mode has no animation or timer objects: the angle and the tick come from the input time, with `request_repaint` and `request_repaint_after`, as egui's own `Spinner` does. |
 | egui | font weights | – | egui has no weights. Semibold and bold are font families of their own. |

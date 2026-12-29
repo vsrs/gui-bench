@@ -1,0 +1,153 @@
+import { Store, labels, deltas, sparks, messages, metrics, bars } from "@app/model";
+
+const $ = selector => document.querySelector(selector);
+const count = Number($("work-page").getAttribute("data-count"));
+const store = new Store(count);
+const titles = labels();
+const changes = deltas();
+const heights = sparks();
+let tick = 0;
+let timer;
+let mask = 15;
+let sorted = false;
+
+export class MetricsRow extends Element {
+  render() {
+    return <div class="metrics">{metrics(tick).map((value,k) =>
+      <div class="card metric" key={k}>
+        <span>{titles[k]}</span><strong>{value}</strong>
+        <span class={k===2 ? "delta down" : "delta"}>{changes[k]}</span>
+        <div class="spark">{heights[k].map(h => <i style={"height:"+h+"px"}/>)}</div>
+      </div>
+    )}</div>;
+  }
+}
+
+export class RevenueChart extends Element {
+  series = 0;
+  compare = false;
+  ["on click at button"](event) {
+    this.componentUpdate({series:Number(event.target.getAttribute("data-series"))});
+  }
+  render() {
+    const previous = this.compare ? bars(this.series,true) : null;
+    return <div class="card chart">
+      <strong>Revenue</strong>
+      <div class="segments">{["Day","Week","Month"].map((name,i) =>
+        <button data-series={i} class={i===this.series ? "selected" : ""}>{name}</button>
+      )}</div>
+      <div class="plot">
+        {[12,66,120,174].map(y => <div class="grid" style={"top:"+y+"px"}/>)}
+        {bars(this.series,false).map((h,i) =>
+          <div class="bar">
+            {previous ? <i class="prev" style={"height:"+previous[i]+"px"}/> : null}
+            <i style={"height:"+h+"px"}/>
+          </div>
+        )}
+      </div>
+    </div>;
+  }
+}
+
+export class OrdersCard extends Element {
+  ["on click at #sort"]() {
+    sorted = !sorted;
+    this.componentUpdate();
+  }
+  render() {
+    const data = store.orders(mask,$("#search").value,sorted);
+    return <div class="card orders">
+      <div class="heading"><span>ORDER</span><span>CUSTOMER</span><span>STATUS</span>
+        <span>PROGRESS</span><button id="sort" class={sorted ? "sorted" : ""}>AMOUNT</button>
+      </div>
+      {data.map(o => <div class="row" key={o.id}>
+        <span>{o.id}</span>
+        <div class="customer"><span class="avatar" style={"background:"+o.avatar}>{o.initials}</span><span>{o.name}</span></div>
+        <div><span class="pill" style={o.pill}>{o.status}</span></div>
+        <div><div class="track"><div style={o.progress}/></div></div>
+        <strong>{o.amount}</strong>
+      </div>)}
+    </div>;
+  }
+}
+
+export class WorkPage extends Element {
+  page = 0;
+  ["on change at .check"](event) {
+    const bit = 1 << Number(event.target.getAttribute("data-index"));
+    mask = event.target.checked ? mask | bit : mask & ~bit;
+    $("orders-card").componentUpdate();
+  }
+  ["on change at #compare"](event) {
+    $(".compare .switch").classList.toggle("enabled",event.target.checked);
+    $("revenue-chart").componentUpdate({compare:event.target.checked});
+  }
+  ["on click at #reset"]() {
+    mask = 15;
+    for (const box of document.querySelectorAll(".check")) box.checked = true;
+    $("#compare").checked = false;
+    $(".compare .switch").classList.remove("enabled");
+    $("#search").value = "";
+    $("revenue-chart").componentUpdate({series:0,compare:false});
+    $("orders-card").componentUpdate();
+  }
+  render() {
+    if (this.page===6) return <div class="messages">{messages(count).map((m,i) =>
+      <div class="card message" key={i}>
+        <span class="avatar" style={"background:"+m.avatar}>{m.initials}</span>
+        <div><strong>{m.name}</strong><span class="time">{m.time}</span><div>{m.body}</div></div>
+      </div>
+    )}</div>;
+    if (this.page!==0) return <div class="empty">Nothing here yet</div>;
+    return <div class="overview">
+      <MetricsRow/>
+      <div class="middle">
+        <RevenueChart/>
+        <div class="card filters">
+          <strong>Filters</strong>
+          {["Paid","Pending","Shipped","Refunded"].map((name,i) =>
+            <label><input class="check" type="checkbox" checked={true} data-index={i}/>{name}</label>
+          )}
+          <div class="compare">Compare to previous period
+            <label class="switch"><input id="compare" type="checkbox"/><i/></label>
+          </div>
+          <div class="buttons"><button id="reset">Reset</button><button>Apply</button></div>
+        </div>
+      </div>
+      <OrdersCard/>
+    </div>;
+  }
+}
+
+for (const item of document.querySelectorAll("nav button")) {
+  item.on("click", () => {
+    const page = Number(item.getAttribute("data-index"));
+    $("nav .active").classList.remove("active");
+    item.classList.add("active");
+    $("#title").textContent = item.getAttribute("data-name");
+    $("#content").scrollTop = 0;
+    if ($("work-page").page !== page) {
+      sorted = false;
+      mask = 15;
+      $("work-page").componentUpdate({page});
+    }
+  });
+}
+$("#search").on("input", () => $("orders-card")?.componentUpdate());
+$("#export").on("click", () => $("#menu").classList.toggle("open"));
+$("#menu").on("click", () => $("#menu").classList.remove("open"));
+$("#live").on("change", event => {
+  const active = event.target.checked;
+  $("header .switch").classList.toggle("enabled",active);
+  $("#spinner").classList.toggle("on",active);
+  if (active) {
+    timer = setInterval(() => {
+      tick++;
+      $("metrics-row")?.componentUpdate();
+    },100);
+  } else {
+    clearInterval(timer);
+    tick = 0;
+    $("metrics-row")?.componentUpdate();
+  }
+});
