@@ -36,8 +36,9 @@ header { height:64px; flex:none; background:white; border-bottom:1px solid #e5e7
 #spinner.on { display:block; animation:turn 1s linear infinite }
 @keyframes turn { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
 #export { width:96px; margin-right:24px; flex:none }
-/* Keep this out-of-flow panel laid out while hidden. */
-#menu { display:block; visibility:hidden; position:absolute; top:54px; right:20px; z-index:5; width:160px; padding:4px; border:1px solid #e5e7eb; border-radius:8px }
+/* Keep the panel laid out. Stack buttons as flex items so inline
+   button boxes do not disable layout reuse when sorting orders. */
+#menu { display:flex; flex-direction:column; visibility:hidden; position:absolute; top:54px; right:20px; z-index:5; width:160px; padding:4px; border:1px solid #e5e7eb; border-radius:8px }
 #menu.open { visibility:visible }
 #menu button { width:100%; padding-left:12px; background:white; color:#111827; text-align:left; font-weight:400; border-radius:6px }
 #menu button:hover { background:#f3f4f6 }

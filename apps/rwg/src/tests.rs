@@ -266,9 +266,18 @@ fn export_menu_visibility_and_focus() {
             let next = tab_after_sort(doc);
             assert_ne!(next, Some(item));
             click(doc, 1148., 32.);
-            assert_eq!(doc.hit_test(at), Some(item));
+            let buttons = doc.query_all("#menu button");
+            assert_eq!(buttons.len(), dashboard::MENU_ITEMS.len());
+            for (i, &id) in buttons.iter().enumerate() {
+                let y = dashboard::MENU_Y
+                    + dashboard::MENU_PADDING
+                    + (i as f32 + 0.5) * dashboard::MENU_ITEM_HEIGHT;
+                assert_eq!(doc.hit_test(rwg::Point::new(at.x, y)), Some(id));
+                assert_eq!(doc.box_of(id).unwrap().h, dashboard::MENU_ITEM_HEIGHT);
+            }
             assert_eq!(tab_after_sort(doc), Some(item));
-            click(doc, at.x, at.y);
+            // The final item must be independently clickable.
+            click(doc, at.x, at.y + 2. * dashboard::MENU_ITEM_HEIGHT);
             assert_eq!(doc.focused(), Some(button));
             assert_eq!(doc.hit_test(at), behind);
             assert_eq!(tab_after_sort(doc), next);
