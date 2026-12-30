@@ -73,8 +73,13 @@ impl Behavior for Orders {
         Some(Err("updateOrders expects mask, query and sort flag".into()))
     }
     #[cfg(feature = "virtual-parts")]
-    fn on_event(&mut self, _: NodeId, event: &mut rwg::events::Event, _: &mut BehaviorCtx<'_>) {
-        self.view.event(event);
+    fn on_event(
+        &mut self,
+        node: NodeId,
+        event: &mut rwg::events::Event,
+        ctx: &mut BehaviorCtx<'_>,
+    ) {
+        self.view.event(node, event, ctx);
     }
     #[cfg(feature = "virtual-parts")]
     fn style_changed(&mut self, _: NodeId, _: &mut BehaviorCtx<'_>) {

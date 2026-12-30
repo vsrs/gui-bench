@@ -83,6 +83,12 @@ fn check(s: Scenario) {
                     assert_eq!(first_amount(doc), "$10.00");
                     #[cfg(feature = "virtual-parts")]
                     {
+                        doc.pointer_moved(rwg::Point::new(760., 620.), Modifiers::default(), 0);
+                        pump(doc);
+                        assert!(!doc.needs_pump());
+                        doc.pointer_moved(rwg::Point::new(760., 674.), Modifiers::default(), 0);
+                        assert!(doc.needs_pump());
+                        pump(doc);
                         let port = doc.query("#content").unwrap();
                         let end = dashboard::order(count - 1).number_text();
                         let visible = |doc: &Document| {

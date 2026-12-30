@@ -51,23 +51,35 @@ impl View {
         self.palette = None;
         ctx.request_paint_subtree(host);
     }
-    pub(super) fn event(&mut self, event: &Event) {
+    fn row_at(b: Rect, point: Option<Point>) -> Option<usize> {
+        point
+            .filter(|&p| b.contains(p))
+            .map(|p| ((p.y - b.y) / H) as usize)
+    }
+    pub(super) fn event(&mut self, node: NodeId, event: &Event, ctx: &mut BehaviorCtx<'_>) {
         match event.kind() {
             Some(EventKind::MouseMove | EventKind::MouseEnter) => {
                 self.pointer = event.mouse().map(|m| m.pos)
             }
             Some(EventKind::MouseLeave) => self.pointer = None,
-            _ => {}
+            _ => return,
+        }
+        // Movement within a single host can leave all CSS states unchanged.
+        // Schedule the frame here, even when the document was idle.
+        let hovered = ctx
+            .content_box(node)
+            .and_then(|b| Self::row_at(b, self.pointer.map(|p| ctx.document_point(node, p))));
+        if self.hovered != hovered {
+            self.hovered = hovered;
+            ctx.request_paint_subtree(node);
         }
     }
     pub(super) fn frame(&mut self, ctx: &mut BehaviorFrameCtx<'_>, rows: &[d::Order]) {
         let Some(b) = ctx.viewport_content_box() else {
             return;
         };
-        let hovered = self
-            .pointer
-            .filter(|&p| b.contains(p))
-            .map(|p| ((p.y - b.y) / H) as usize);
+        // A scroll can move a different order underneath a stationary pointer.
+        let hovered = Self::row_at(b, self.pointer);
         if self.hovered != hovered {
             self.hovered = hovered;
             ctx.request_paint_subtree();
