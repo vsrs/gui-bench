@@ -105,3 +105,13 @@ td:last-child { padding-right:24px; text-align:right; font-weight:600 }
 .message > div { flex:1; min-width:0 }
 .time { margin-left:8px; color:#6b7280; font-size:13px }
 .empty { padding-top:48px; color:#6b7280; text-align:center }
+
+order-rows { display:block; behavior:orders }
+order-rows number { color:#6b7280 }
+order-rows initials { color:white; font-size:11px; font-weight:600 }
+order-rows status { font-size:12px; font-weight:600 }
+order-rows amount { font-weight:600 }
+order-rows highlight { background:#eef2ff }
+order-rows divider { background:#f3f4f6 }
+order-rows rail { background:#e5e7eb }
+order-rows fill { background:#4f46e5 }

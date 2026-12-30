@@ -111,19 +111,6 @@ const DIOXUS: &[(&str, &str)] = &[(
 /// Every known framework and edition.
 pub const ALL: &[Framework] = &[
     Framework {
-        name: "rwg",
-        app: "rwg",
-        package: "rwg",
-        build: "",
-        marks: false,
-        default: true,
-        full: true,
-        flags: &[
-            ("switch", "the app styles a checkbox as a switch"),
-            ("menu", "the app positions a panel of buttons under Export"),
-        ],
-    },
-    Framework {
         name: "zgui",
         app: "zgui",
         package: "zgui",
@@ -273,6 +260,47 @@ pub const ALL: &[Framework] = &[
         default: true,
         full: true,
         flags: TAURI,
+    },
+    Framework {
+        name: "rwg",
+        app: "rwg",
+        package: "rwg",
+        build: "",
+        marks: false,
+        default: true,
+        full: true,
+        flags: &[
+            ("switch", "the app styles a checkbox as a switch"),
+            ("menu", "the app positions a panel of buttons under Export"),
+        ],
+    },
+    Framework {
+        name: "rwg-native",
+        app: "rwg",
+        package: "rwg",
+        build: "native",
+        marks: false,
+        default: false,
+        full: false,
+        flags: &[
+            ("orders", "Rust behavior manages real DOM rows"),
+            ("switch", "the app styles a checkbox as a switch"),
+            ("menu", "the app positions a panel of buttons under Export"),
+        ],
+    },
+    Framework {
+        name: "rwg-virtual",
+        app: "rwg",
+        package: "rwg",
+        build: "virtual",
+        marks: false,
+        default: false,
+        full: false,
+        flags: &[
+            ("orders", "virtual parts paint visible orders only"),
+            ("switch", "the app styles a checkbox as a switch"),
+            ("menu", "the app positions a panel of buttons under Export"),
+        ],
     },
 ];
 

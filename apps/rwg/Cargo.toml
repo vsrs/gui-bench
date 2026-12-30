@@ -8,6 +8,10 @@ license = "Apache-2.0"
 
 [workspace]
 
+[features]
+native = []
+virtual-parts = ["native"]
+
 [dependencies]
 rwg = { version = "=0.1.2", default-features = false, features = ["wayland", "native-modules", "js-macros", "table"] }
 

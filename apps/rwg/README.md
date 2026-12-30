@@ -51,3 +51,31 @@ The test-only X11 feature provides the Linux snapshot API.
 For the optional size-only build, install the same newer nightly as the
 Lorelei app with `rustup toolchain install nightly-2026-10-17 --component rust-src`.
 The size recipe uses this toolchain for the unstable build-std flag.
+
+## Optional dashboard builds
+
+The runner accepts two additional names with `--scenarios app`. Both
+use the same dashboard and replace only the body of the orders card.
+
+- `rwg-native` uses a Rust behavior to maintain real keyed DOM rows.
+- `rwg-virtual` uses a single host with the full scroll extent. Its Rust
+  behavior paints visible orders using CSS virtual parts. The runner's
+  element counts describe the equivalent workload. This experiment
+  falls outside the all-real-elements rule for the app comparison.
+
+These builds need an RWG checkout with native child insertion and
+reordering and viewport geometry for behaviors. The published 0.1.2
+supports the default build. To compare all three on the same engine,
+use a disposable checkout of gui-bench since Cargo updates the lockfile.
+Set RWG_CRATE to the absolute path of the checkout's crates/rwg directory.
+
+```sh
+cd apps/rwg
+patch="patch.crates-io.rwg.path='$RWG_CRATE'"
+cargo build --release --config "$patch"
+cargo build --release --config "$patch" --features native --target-dir target/native
+cargo build --release --config "$patch" --features virtual-parts --target-dir target/virtual
+cd ../../runner
+cargo run --release -- --scenarios app --frameworks rwg,rwg-native,rwg-virtual \
+  --rows 30,100,300,1000 --quick --keep-latest
+```

@@ -125,6 +125,9 @@ fn main() -> anyhow::Result<()> {
     let mut selected = Vec::new();
     for name in &args.frameworks {
         let fw = Framework::by_name(name).with_context(|| format!("unknown framework {name}"))?;
+        if matches!(fw.name, "rwg-native" | "rwg-virtual") && kinds.contains(&Kind::List) {
+            bail!("{name} only implements the dashboard. Use --scenarios app");
+        }
         let binary = fw.binary_path(&root);
         if !binary.exists() {
             bail!("{} is missing; run `just build`", binary.display());

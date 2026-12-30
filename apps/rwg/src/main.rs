@@ -9,6 +9,8 @@ mod cli;
 #[path = "../../shared/dashboard.rs"]
 mod dashboard;
 mod list;
+#[cfg(feature = "native")]
+mod orders;
 use cli::Scenario;
 use rwg::{
     Window,
@@ -116,6 +118,11 @@ mod model {
 
 fn app(count: usize) -> String {
     use dashboard::*;
+    let mode = if cfg!(feature = "native") {
+        " data-native"
+    } else {
+        ""
+    };
     let nav = NAV_ITEMS.iter().enumerate().map(|(i, name)| {
         let class = if i == 0 { "active" } else { "" };
         let badge = if i == BADGE_ITEM { format!("<b>{BADGE_COUNT}</b>") } else { String::new() };
@@ -129,7 +136,7 @@ fn app(count: usize) -> String {
  <label class="switch"><input type="checkbox" id="live" aria-label="{LIVE_LABEL}"><i></i></label>
  <div class="slot"><div id="spinner"></div></div>
  <button id="export">{EXPORT_LABEL}</button><span class="avatar">{USER_INITIALS}</span></header>
- <section id="content"><work-page data-count="{count}"></work-page></section>
+ <section id="content"><work-page data-count="{count}"{mode}></work-page></section>
  <div id="menu"><button>Export CSV</button><button>Export PDF</button><button>Print</button></div></main>
  <script type="module" component src="app.js"></script>"#
     )
@@ -137,6 +144,10 @@ fn app(count: usize) -> String {
 
 fn open(s: Scenario, benchmark: bool) -> Window {
     rwg::register_scheme(AppSchemeHandler::new(Assets));
+    #[cfg(feature = "native")]
+    if let Scenario::App { count } = s {
+        orders::install(count);
+    }
     let body = match s {
         Scenario::App { count } => app(count),
         Scenario::List { .. } => list::page(),

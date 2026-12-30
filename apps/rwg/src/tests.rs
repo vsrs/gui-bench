@@ -20,6 +20,40 @@ fn click(doc: &mut Document, x: f32, y: f32) {
 fn first(doc: &Document, selector: &str) -> String {
     doc.dom().text_content(doc.query(selector).unwrap())
 }
+fn row_count(doc: &Document) -> usize {
+    #[cfg(feature = "virtual-parts")]
+    {
+        assert!(doc.query(".row").is_none());
+        let h = doc.box_of(doc.query("order-rows").unwrap()).unwrap().h;
+        assert_eq!(h % dashboard::ORDER_ROW_HEIGHT, 0.);
+        (h / dashboard::ORDER_ROW_HEIGHT) as usize
+    }
+    #[cfg(not(feature = "virtual-parts"))]
+    {
+        if let Some(id) = doc.query(".row") {
+            assert_eq!(doc.box_of(id).unwrap().h, dashboard::ORDER_ROW_HEIGHT);
+        }
+        doc.query_all(".row").len()
+    }
+}
+fn first_amount(doc: &Document) -> String {
+    #[cfg(feature = "virtual-parts")]
+    return doc
+        .display_list()
+        .cmds()
+        .iter()
+        .find_map(|cmd| match cmd {
+            rwg::gfx::DrawCmd::Text { origin, run }
+                if origin.y >= 596. && run.text.starts_with('$') =>
+            {
+                Some(run.text.to_string())
+            }
+            _ => None,
+        })
+        .expect("visible amount");
+    #[cfg(not(feature = "virtual-parts"))]
+    first(doc, ".row strong")
+}
 struct Diagnostics;
 impl rwg::DiagnosticSink for Diagnostics {
     fn emit(&self, d: &rwg::Diagnostic) {
@@ -40,10 +74,31 @@ fn check(s: Scenario) {
             }
             match s {
                 Scenario::App { count } => {
-                    assert_eq!(doc.query_all(".row").len(), count);
+                    assert_eq!(row_count(doc), count);
+                    #[cfg(not(feature = "virtual-parts"))]
                     let row = doc.box_of(doc.query(".row").unwrap()).unwrap();
-                    assert_eq!((row.x, row.y, row.w, row.h), (264., 596., 992., 52.));
-                    assert_eq!(first(doc, ".row strong"), "$10.00");
+                    #[cfg(feature = "virtual-parts")]
+                    let row = doc.box_of(doc.query("order-rows").unwrap()).unwrap();
+                    assert_eq!((row.x, row.y, row.w), (264., 596., 992.));
+                    assert_eq!(first_amount(doc), "$10.00");
+                    #[cfg(feature = "virtual-parts")]
+                    {
+                        let port = doc.query("#content").unwrap();
+                        let end = dashboard::order(count - 1).number_text();
+                        let visible = |doc: &Document| {
+                            doc.display_list().cmds().iter().any(|cmd|
+                            matches!(cmd,rwg::gfx::DrawCmd::Text{run,..} if run.text.as_ref()==end)
+                        )
+                        };
+                        assert!(!visible(doc));
+                        doc.scroll_by(port, 0., 10000.);
+                        pump(doc);
+                        assert!(visible(doc));
+                        doc.scroll_by(port, 0., -10000.);
+                        pump(doc);
+                        assert!(!visible(doc));
+                        assert_eq!(first_amount(doc), "$10.00");
+                    }
                     click(doc, 996., 32.);
                     assert!(doc.query("#spinner.on").is_some());
                     std::thread::sleep(std::time::Duration::from_millis(115));
@@ -56,28 +111,37 @@ fn check(s: Scenario) {
                     click(doc, 1216., 426.);
                     assert!(doc.query(".plot:not(.hidden) .prev").is_none());
                     click(doc, 949., 384.);
-                    assert!(doc.query_all(".row").len() < count);
+                    assert!(row_count(doc) < count);
                     click(doc, 949., 384.);
-                    assert_eq!(doc.query_all(".row").len(), count);
+                    assert_eq!(row_count(doc), count);
+                    #[cfg(all(feature = "native", not(feature = "virtual-parts")))]
+                    let original_rows = doc.query_all(".row");
                     click(doc, 1202., 574.);
+                    #[cfg(all(feature = "native", not(feature = "virtual-parts")))]
+                    {
+                        let sorted_rows = doc.query_all(".row");
+                        assert_ne!(original_rows, sorted_rows);
+                        assert_eq!(original_rows.len(), sorted_rows.len());
+                        assert!(original_rows.iter().all(|id| sorted_rows.contains(id)));
+                    }
                     assert!(doc.query("#sort.sorted").is_some());
                     assert_eq!(
-                        first(doc, ".row strong"),
+                        first_amount(doc),
                         dashboard::arranged(dashboard::orders(count), true)[0].amount()
                     );
                     click(doc, 816., 32.);
                     doc.text_input("zzz");
                     pump(doc);
-                    assert!(doc.query(".row").is_none());
+                    assert_eq!(row_count(doc), 0);
                     click(doc, 1074., 498.);
-                    assert_eq!(doc.query_all(".row").len(), count);
+                    assert_eq!(row_count(doc), count);
                     click(doc, 1148., 32.);
                     assert!(doc.query("#menu.open").is_some());
                     click(doc, 1148., 32.);
                     click(doc, 120., 364.);
                     assert_eq!(doc.query_all(".message").len(), count);
                     click(doc, 120., 100.);
-                    assert_eq!(doc.query_all(".row").len(), count);
+                    assert_eq!(row_count(doc), count);
                 }
                 Scenario::List { count } => {
                     let row = doc.box_of(doc.query("tbody tr").unwrap()).unwrap();

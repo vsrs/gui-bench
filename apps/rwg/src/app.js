@@ -2,7 +2,8 @@ import { Store, labels, deltas, sparks, messages, metrics, bars } from "@app/mod
 
 const $ = selector => document.querySelector(selector);
 const count = Number($("work-page").getAttribute("data-count"));
-const store = new Store(count);
+const nativeOrders = $("work-page").hasAttribute("data-native");
+const store = nativeOrders ? null : new Store(count);
 const titles = labels();
 const changes = deltas();
 const heights = sparks();
@@ -59,22 +60,33 @@ export class OrdersCard extends Element {
     this.componentUpdate();
   }
   render() {
+    if (nativeOrders) return {mask,search:$("#search").value,sorted};
     const data = store.orders(mask,$("#search").value,sorted);
     return data;
   }
   patch(data) {
     // Orders are immutable. Reuse the live row and its children by order ID.
     // The map contains only matching rows, including those outside the viewport.
-    if (!this.rows) {
+    if (!this.card) {
       super.patch(<div class="card orders">
         <div class="heading"><span>ORDER</span><span>CUSTOMER</span><span>STATUS</span>
           <span>PROGRESS</span><button id="sort">AMOUNT</button>
         </div>
+        {nativeOrders ? <order-rows data-mask={data.mask} data-search={data.search} data-sorted={data.sorted ? "1" : "0"}/> : null}
       </div>);
+      this.card = this.querySelector(".orders");
+      if (nativeOrders) {
+        this.querySelector("#sort").classList.toggle("sorted",sorted);
+        return this;
+      }
       this.rows = new Map();
     }
-    const card = this.querySelector(".orders");
+    const card = this.card;
     this.querySelector("#sort").classList.toggle("sorted",sorted);
+    if (nativeOrders) {
+      this.querySelector("order-rows").invoke("updateOrders",data.mask,data.search,data.sorted);
+      return this;
+    }
     const next = new Map();
     for (const o of data) {
       let row = this.rows.get(o.id);
