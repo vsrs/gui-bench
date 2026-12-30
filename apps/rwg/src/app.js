@@ -30,21 +30,25 @@ export class RevenueChart extends Element {
     this.componentUpdate({series:Number(event.target.getAttribute("data-series"))});
   }
   render() {
-    const previous = this.compare ? bars(this.series,true) : null;
+    const previous = bars(this.series,true);
+    const current = bars(this.series,false);
+    // Keep both geometries stable. Toggle visibility without resizing the page.
+    const plot = paired => <div class={paired===this.compare ? "plot" : "plot hidden"}>
+      {[12,66,120,174].map(y => <div class="grid" style={"top:"+y+"px"}/>)}
+      {current.map((h,i) =>
+        <div class="bar">
+          {paired ? <i class="prev" style={"height:"+previous[i]+"px"}/> : null}
+          <i style={"height:"+h+"px"}/>
+        </div>
+      )}
+    </div>;
     return <div class="card chart">
       <strong>Revenue</strong>
       <div class="segments">{["Day","Week","Month"].map((name,i) =>
         <button data-series={i} class={i===this.series ? "selected" : ""}>{name}</button>
       )}</div>
-      <div class="plot">
-        {[12,66,120,174].map(y => <div class="grid" style={"top:"+y+"px"}/>)}
-        {bars(this.series,false).map((h,i) =>
-          <div class="bar">
-            {previous ? <i class="prev" style={"height:"+previous[i]+"px"}/> : null}
-            <i style={"height:"+h+"px"}/>
-          </div>
-        )}
-      </div>
+      {plot(false)}
+      {plot(true)}
     </div>;
   }
 }
@@ -56,18 +60,48 @@ export class OrdersCard extends Element {
   }
   render() {
     const data = store.orders(mask,$("#search").value,sorted);
-    return <div class="card orders">
-      <div class="heading"><span>ORDER</span><span>CUSTOMER</span><span>STATUS</span>
-        <span>PROGRESS</span><button id="sort" class={sorted ? "sorted" : ""}>AMOUNT</button>
-      </div>
-      {data.map(o => <div class="row" key={o.id}>
-        <span>{o.id}</span>
-        <div class="customer"><span class="avatar" style={"background:"+o.avatar}>{o.initials}</span><span>{o.name}</span></div>
-        <div><span class="pill" style={o.pill}>{o.status}</span></div>
-        <div><div class="track"><div style={o.progress}/></div></div>
-        <strong>{o.amount}</strong>
-      </div>)}
-    </div>;
+    return data;
+  }
+  patch(data) {
+    // Orders are immutable. Reuse the live row and its children by order ID.
+    // The map contains only matching rows, including those outside the viewport.
+    if (!this.rows) {
+      super.patch(<div class="card orders">
+        <div class="heading"><span>ORDER</span><span>CUSTOMER</span><span>STATUS</span>
+          <span>PROGRESS</span><button id="sort">AMOUNT</button>
+        </div>
+      </div>);
+      this.rows = new Map();
+    }
+    const card = this.querySelector(".orders");
+    this.querySelector("#sort").classList.toggle("sorted",sorted);
+    const next = new Map();
+    for (const o of data) {
+      let row = this.rows.get(o.id);
+      if (!row) {
+        row = document.createElement("div");
+        row.setAttribute("class","row");
+        row.setAttribute("key",o.id);
+        row.patch([
+          <span>{o.id}</span>,
+          <div class="customer"><span class="avatar" style={"background:"+o.avatar}>{o.initials}</span><span>{o.name}</span></div>,
+          <div><span class="pill" style={o.pill}>{o.status}</span></div>,
+          <div><div class="track"><div style={o.progress}/></div></div>,
+          <strong>{o.amount}</strong>
+        ]);
+      }
+      next.set(o.id,row);
+    }
+    for (const [id,row] of this.rows) if (!next.has(id)) row.remove();
+    let anchor = null;
+    for (let i = data.length - 1; i >= 0; --i) {
+      const row = next.get(data[i].id);
+      if (!this.rows.has(data[i].id) || row.nextElementSibling?.nid !== anchor?.nid)
+        card.insertBefore(row,anchor);
+      anchor = row;
+    }
+    this.rows = next;
+    return this;
   }
 }
 

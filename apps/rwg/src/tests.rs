@@ -52,7 +52,9 @@ fn check(s: Scenario) {
                     click(doc, 996., 32.);
                     assert_eq!(first(doc, ".metric strong"), dashboard::KPIS[0].value);
                     click(doc, 1216., 426.);
-                    assert_eq!(doc.query_all(".prev").len(), 24);
+                    assert_eq!(doc.query_all(".plot:not(.hidden) .prev").len(), 24);
+                    click(doc, 1216., 426.);
+                    assert!(doc.query(".plot:not(.hidden) .prev").is_none());
                     click(doc, 949., 384.);
                     assert!(doc.query_all(".row").len() < count);
                     click(doc, 949., 384.);
