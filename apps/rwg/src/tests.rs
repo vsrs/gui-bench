@@ -241,3 +241,37 @@ fn switches_show_keyboard_focus_on_the_visible_track() {
         })
         .unwrap();
 }
+
+#[test]
+fn export_menu_visibility_and_focus() {
+    use rwg::events::{Code, NamedKey};
+    rwg::set_diagnostics(Diagnostics);
+    open(Scenario::App { count: 30 }, true)
+        .with_document(|doc| {
+            doc.set_viewport(Size::new(1280., 800.));
+            pump(doc);
+            let item = doc.query("#menu button").unwrap();
+            let button = doc.query("#export").unwrap();
+            let sort = doc.query("#sort").unwrap();
+            let at = rwg::Point::new(1148., 75.);
+            let behind = doc.hit_test(at);
+            assert_ne!(behind, Some(item));
+            let tab_after_sort = |doc: &mut Document| {
+                doc.set_focus(Some(sort), true);
+                doc.key_down(NamedKey::Tab, Code::Tab, Modifiers::default(), false);
+                doc.key_up(NamedKey::Tab, Code::Tab, Modifiers::default());
+                pump(doc);
+                doc.focused()
+            };
+            let next = tab_after_sort(doc);
+            assert_ne!(next, Some(item));
+            click(doc, 1148., 32.);
+            assert_eq!(doc.hit_test(at), Some(item));
+            assert_eq!(tab_after_sort(doc), Some(item));
+            click(doc, at.x, at.y);
+            assert_eq!(doc.focused(), Some(button));
+            assert_eq!(doc.hit_test(at), behind);
+            assert_eq!(tab_after_sort(doc), next);
+        })
+        .unwrap();
+}

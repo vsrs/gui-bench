@@ -181,7 +181,10 @@ for (const item of document.querySelectorAll("nav button")) {
 }
 $("#search").on("input", () => $("orders-card")?.componentUpdate());
 $("#export").on("click", () => $("#menu").classList.toggle("open"));
-$("#menu").on("click", () => $("#menu").classList.remove("open"));
+$("#menu").on("click", () => {
+  $("#menu").classList.remove("open");
+  $("#export").focus();
+});
 $("#live").on("change", event => {
   const active = event.target.checked;
   $("header .switch").classList.toggle("enabled",active);
