@@ -7,10 +7,13 @@ use std::rc::Rc;
 mod elements;
 #[cfg(feature = "virtual-parts")]
 mod parts;
+mod row;
 
 pub fn install(count: usize) {
     // Share immutable data across page switches, as the JS store does.
     let rows: Rc<[d::Order]> = d::orders(count).into();
+    #[cfg(not(feature = "virtual-parts"))]
+    elements::install(rows.clone());
     rwg::register_behavior("orders", move |_| Orders {
         rows: rows.clone(),
         view: Default::default(),

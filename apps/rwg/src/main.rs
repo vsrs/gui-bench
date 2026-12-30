@@ -8,6 +8,8 @@ mod cli;
 )]
 #[path = "../../shared/dashboard.rs"]
 mod dashboard;
+#[cfg(feature = "native")]
+mod feed;
 mod list;
 #[cfg(feature = "native")]
 mod metric;
@@ -150,6 +152,7 @@ fn open(s: Scenario, benchmark: bool) -> Window {
     if let Scenario::App { count } = s {
         rwg::register_behavior("metric", |_| metric::Metric::default());
         orders::install(count);
+        rwg::register_behavior("feed", move |_| feed::Feed(count));
     }
     let body = match s {
         Scenario::App { count } => app(count),

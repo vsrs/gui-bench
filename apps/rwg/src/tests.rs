@@ -61,7 +61,7 @@ fn row_count(doc: &Document) -> usize {
     }
 }
 fn first_amount(doc: &Document) -> String {
-    #[cfg(feature = "virtual-parts")]
+    #[cfg(feature = "native")]
     return doc
         .display_list()
         .cmds()
@@ -75,7 +75,7 @@ fn first_amount(doc: &Document) -> String {
             _ => None,
         })
         .expect("visible amount");
-    #[cfg(not(feature = "virtual-parts"))]
+    #[cfg(not(feature = "native"))]
     first(doc, ".row strong")
 }
 struct Diagnostics;
@@ -105,6 +105,19 @@ fn check(s: Scenario) {
                     let row = doc.box_of(doc.query("order-rows").unwrap()).unwrap();
                     assert_eq!((row.x, row.y, row.w), (264., 596., 992.));
                     assert_eq!(first_amount(doc), "$10.00");
+                    #[cfg(all(feature = "native", not(feature = "virtual-parts")))]
+                    {
+                        let last = *doc.query_all(".row").last().unwrap();
+                        let order = dashboard::order(count - 1);
+                        let dom = doc.dom();
+                        assert!(dom.get_attribute(last, "aria-label").unwrap().contains(&order.customer));
+                        assert_eq!(doc.box_of(last).unwrap().y, row.y + (count - 1) as f32 * row.h);
+                        // The off-screen row is in the display list before any scroll.
+                        let number = order.number_text();
+                        assert!(doc.display_list().cmds().iter().any(|cmd| matches!(
+                            cmd, rwg::gfx::DrawCmd::Text { run, .. } if &*run.text == number.as_str()
+                        )));
+                    }
                     #[cfg(feature = "virtual-parts")]
                     {
                         doc.pointer_moved(rwg::Point::new(760., 620.), Modifiers::default(), 0);
@@ -169,9 +182,24 @@ fn check(s: Scenario) {
                     assert!(doc.query("#menu.open").is_some());
                     click(doc, 1148., 32.);
                     click(doc, 120., 364.);
-                    assert_eq!(doc.query_all(".message").len(), count);
+                    let cards = doc.query_all(".message");
+                    assert_eq!(cards.len(), count);
+                    assert!(doc.query("orders-card").is_none());
+                    let first_card = doc.box_of(cards[0]).unwrap();
+                    // The author and time share one line. The first body fits one more.
+                    assert_eq!(first_card.h, 2. * (dashboard::MESSAGE_PADDING.0 + dashboard::MESSAGE_LINE));
+                    assert_eq!(first(doc, ".message .time"), dashboard::message(0).time);
+                    assert!(doc.dom().text_content(cards[count - 1]).trim_end().ends_with(&dashboard::message(count - 1).body));
+                    doc.set_viewport(Size::new(720., 600.));
+                    pump(doc);
+                    assert!(doc.box_of(cards[0]).unwrap().h > first_card.h);
+                    doc.set_viewport(size);
+                    pump(doc);
+                    assert_eq!(doc.box_of(cards[0]).unwrap(), first_card);
                     click(doc, 120., 100.);
+                    assert!(doc.query(".message").is_none());
                     assert_eq!(row_count(doc), count);
+                    assert_eq!(first_amount(doc), "$10.00");
                 }
                 Scenario::List { count } => {
                     let row = doc.box_of(doc.query("tbody tr").unwrap()).unwrap();

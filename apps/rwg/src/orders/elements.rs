@@ -1,6 +1,14 @@
+//! Each matching order has its own layout box, hover state and paint commands.
+//! Its immutable labels survive sorting with the DOM element.
+use super::row::{Row, Style};
 use crate::dashboard as d;
-use rwg::{BehaviorCtx, Document, dom::NodeId};
-use std::{cell::RefCell, rc::Rc};
+use rwg::{
+    Behavior, BehaviorCtx, BehaviorFrameCtx, BehaviorPaintCtx, Document, dom::NodeId, gfx::Corners,
+};
+use std::{
+    cell::{OnceCell, RefCell},
+    rc::Rc,
+};
 
 #[derive(Default)]
 pub(super) struct View(Rc<RefCell<Vec<Option<NodeId>>>>);
@@ -34,7 +42,7 @@ impl View {
                 {
                     id
                 } else {
-                    create_row(doc, host, anchor, &rows[i])
+                    create_row(doc, host, anchor, &rows[i], i)
                 };
                 next[i] = Some(row);
                 anchor = Some(row);
@@ -44,39 +52,81 @@ impl View {
         });
     }
 }
-fn child(doc: &mut Document, parent: NodeId, tag: &str, class: &str) -> NodeId {
-    let n = doc.insert_element_before(parent, tag, None).unwrap();
-    if !class.is_empty() {
-        doc.set_attribute(n, "class", class);
-    }
-    n
-}
-fn create_row(doc: &mut Document, host: NodeId, before: Option<NodeId>, o: &d::Order) -> NodeId {
-    let row = doc.insert_element_before(host, "div", before).unwrap();
-    doc.set_attribute(row, "class", "row");
-    doc.set_attribute(row, "key", &o.number_text());
-    let id = child(doc, row, "span", "");
-    doc.set_text(id, &o.number_text());
-    let customer = child(doc, row, "div", "customer");
-    let avatar = child(doc, customer, "span", "avatar");
-    doc.set_attribute(avatar, "style", &format!("background:#{:06x}", o.avatar));
-    doc.set_text(avatar, &o.initials);
-    let name = child(doc, customer, "span", "");
-    doc.set_text(name, &o.customer);
-    let status = child(doc, row, "div", "");
-    let pill = child(doc, status, "span", "pill");
-    let (bg, fg) = o.status.colors();
+
+fn create_row(
+    doc: &mut Document,
+    host: NodeId,
+    before: Option<NodeId>,
+    o: &d::Order,
+    index: usize,
+) -> NodeId {
+    let node = doc
+        .insert_element_before(host, "order-item", before)
+        .unwrap();
+    doc.set_attribute(node, "class", "row");
+    doc.set_attribute(node, "key", &o.number_text());
+    doc.set_attribute(node, "data-index", &index.to_string());
     doc.set_attribute(
-        pill,
-        "style",
-        &format!("background:#{bg:06x};color:#{fg:06x}"),
+        node,
+        "aria-label",
+        &format!(
+            "{} {} {} {}% {}",
+            o.number_text(),
+            o.customer,
+            o.status.label(),
+            o.progress,
+            o.amount()
+        ),
     );
-    doc.set_text(pill, o.status.label());
-    let progress = child(doc, row, "div", "");
-    let track = child(doc, progress, "div", "track");
-    let fill = child(doc, track, "div", "");
-    doc.set_attribute(fill, "style", &format!("width:{}%", o.progress));
-    let amount = child(doc, row, "strong", "");
-    doc.set_text(amount, &o.amount());
-    row
+    node
+}
+
+pub(super) fn install(orders: Rc<[d::Order]>) {
+    // Part styles and font sizes are constant throughout this dashboard.
+    // Resolve them once, separately from the row's CSS hover background.
+    let style = Rc::new(OnceCell::new());
+    rwg::register_behavior("order-item", move |_| Item {
+        orders: orders.clone(),
+        style: style.clone(),
+        prepared: None,
+    });
+}
+
+struct Item {
+    orders: Rc<[d::Order]>,
+    style: Rc<OnceCell<Style>>,
+    prepared: Option<Row>,
+}
+
+impl Behavior for Item {
+    fn on_frame(&mut self, ctx: &mut BehaviorFrameCtx<'_>) {
+        if self.prepared.is_some() {
+            return;
+        }
+        let Some(order) = ctx
+            .dom()
+            .get_attribute(ctx.node, "data-index")
+            .and_then(|v| v.parse::<usize>().ok())
+            .and_then(|i| self.orders.get(i))
+        else {
+            return;
+        };
+        if self.style.get().is_none()
+            && let Some(style) = Style::resolve(ctx)
+        {
+            let _ = self.style.set(style);
+        }
+        if let Some(style) = self.style.get() {
+            self.prepared = Some(style.prepare(ctx.measure, order));
+        }
+    }
+    fn paint(&self, ctx: &mut BehaviorPaintCtx<'_>) {
+        if let (Some(row), Some(style)) = (&self.prepared, self.style.get()) {
+            // Text runs have no backend-independent ink bounds. A row clip
+            // lets damage replay skip off-screen labels before shaping them.
+            ctx.canvas.push_clip_rect(ctx.content_box, Corners::ZERO);
+            row.paint(ctx.canvas, ctx.content_box, style.palette);
+            ctx.canvas.pop_clip();
+        }
+    }
 }

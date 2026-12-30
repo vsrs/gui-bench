@@ -104,12 +104,14 @@ td:nth-child(2) { width:300px; max-width:300px }
 td:nth-child(3) { width:160px; max-width:160px }
 td:nth-child(4) { width:144px; max-width:144px }
 td:last-child { padding-right:24px; text-align:right; font-weight:600 }
-.message { padding:16px 20px; display:flex; gap:12px; margin-bottom:12px; line-height:20px }
-.message > div { flex:1; min-width:0 }
+.message { padding:16px 20px 16px 68px; margin-bottom:12px; line-height:20px }
+.message .avatar { position:absolute; left:20px; top:16px }
+message-feed { display:block; behavior:feed }
 .time { margin-left:8px; color:#6b7280; font-size:13px }
 .empty { padding-top:48px; color:#6b7280; text-align:center }
 
 order-rows { display:block; behavior:orders }
+order-item.row { display:block; padding:0; border:0; behavior:order-item }
 order-rows number { color:#6b7280 }
 order-rows initials { color:white; font-size:11px; font-weight:600 }
 order-rows status { font-size:12px; font-weight:600 }

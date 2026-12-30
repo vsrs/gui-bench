@@ -139,10 +139,11 @@ export class WorkPage extends Element {
     $("orders-card").componentUpdate();
   }
   render() {
+    if (this.page===6 && nativeDashboard) return <message-feed class="messages"/>;
     if (this.page===6) return <div class="messages">{messages(count).map((m,i) =>
       <div class="card message" key={i}>
         <span class="avatar" style={"background:"+m.avatar}>{m.initials}</span>
-        <div><strong>{m.name}</strong><span class="time">{m.time}</span><div>{m.body}</div></div>
+        <strong>{m.name}</strong><span class="time">{m.time}</span><br/><span>{m.body}</span>
       </div>
     )}</div>;
     if (this.page!==0) return <div class="empty">Nothing here yet</div>;

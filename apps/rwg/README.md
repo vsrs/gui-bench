@@ -57,9 +57,15 @@ The size recipe uses this toolchain for the unstable build-std flag.
 The runner accepts two additional names with `--scenarios app`. Both
 use the same dashboard. Each metric value is a fixed-size strong element
 with a Rust behavior that paints its accessible label. The Live timer
-updates those four labels without laying out the orders again.
+updates those four labels without laying out the orders again. Both
+builds create all message cards in Rust on each visit. The name and time
+share one line and the message wraps in a normal inline layout.
 
-- `rwg-native` uses a Rust behavior to maintain real keyed DOM rows.
+- `rwg-native` creates a real keyed DOM element with its own Rust behavior
+  for every matching order. Each element has a layout box, CSS hover and
+  an accessible label. Its cells are painted parts without separate DOM
+  nodes or text selection. All rows enter the display list, including
+  off-screen rows. The default `rwg` build retains individual DOM cells.
 - `rwg-virtual` uses a single host with the full scroll extent. Its Rust
   behavior paints visible orders using CSS virtual parts. The runner's
   element counts describe the equivalent workload. This experiment
