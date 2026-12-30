@@ -2,8 +2,8 @@ import { Store, labels, deltas, sparks, messages, metrics, bars } from "@app/mod
 
 const $ = selector => document.querySelector(selector);
 const count = Number($("work-page").getAttribute("data-count"));
-const nativeOrders = $("work-page").hasAttribute("data-native");
-const store = nativeOrders ? null : new Store(count);
+const nativeDashboard = $("work-page").hasAttribute("data-native");
+const store = nativeDashboard ? null : new Store(count);
 const titles = labels();
 const changes = deltas();
 const heights = sparks();
@@ -16,7 +16,8 @@ export class MetricsRow extends Element {
   render() {
     return <div class="metrics">{metrics(tick).map((value,k) =>
       <div class="card metric" key={k}>
-        <span>{titles[k]}</span><strong>{value}</strong>
+        <span>{titles[k]}</span>
+        {nativeDashboard ? <strong class="value" aria-label={value}/> : <strong>{value}</strong>}
         <span class={k===2 ? "delta down" : "delta"}>{changes[k]}</span>
         <div class="spark">{heights[k].map(h => <i style={"height:"+h+"px"}/>)}</div>
       </div>
@@ -60,7 +61,7 @@ export class OrdersCard extends Element {
     this.componentUpdate();
   }
   render() {
-    if (nativeOrders) return {mask,search:$("#search").value,sorted};
+    if (nativeDashboard) return {mask,search:$("#search").value,sorted};
     const data = store.orders(mask,$("#search").value,sorted);
     return data;
   }
@@ -72,10 +73,10 @@ export class OrdersCard extends Element {
         <div class="heading"><span>ORDER</span><span>CUSTOMER</span><span>STATUS</span>
           <span>PROGRESS</span><button id="sort">AMOUNT</button>
         </div>
-        {nativeOrders ? <order-rows data-mask={data.mask} data-search={data.search} data-sorted={data.sorted ? "1" : "0"}/> : null}
+        {nativeDashboard ? <order-rows data-mask={data.mask} data-search={data.search} data-sorted={data.sorted ? "1" : "0"}/> : null}
       </div>);
       this.card = this.querySelector(".orders");
-      if (nativeOrders) {
+      if (nativeDashboard) {
         this.querySelector("#sort").classList.toggle("sorted",sorted);
         return this;
       }
@@ -83,7 +84,7 @@ export class OrdersCard extends Element {
     }
     const card = this.card;
     this.querySelector("#sort").classList.toggle("sorted",sorted);
-    if (nativeOrders) {
+    if (nativeDashboard) {
       this.querySelector("order-rows").invoke("updateOrders",data.mask,data.search,data.sorted);
       return this;
     }

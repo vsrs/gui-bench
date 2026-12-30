@@ -52,6 +52,7 @@ work-page, metrics-row, orders-card, revenue-chart { display:block }
 .metric { flex:1; min-width:0; height:112px; padding:18px 20px; font-size:13px; color:#6b7280 }
 .metric strong, .delta { position:absolute; left:20px }
 .metric strong { top:40px; color:#111827; font-size:24px }
+.metric strong.value { behavior:metric; width:150px; height:30px }
 .delta, .pill { display:inline-block; padding:0 8px; font-size:12px; font-weight:600; line-height:22px; border-radius:11px }
 .delta { top:78px; color:#166534; background:#dcfce7 }
 .down { color:#991b1b; background:#fee2e2 }

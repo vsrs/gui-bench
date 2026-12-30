@@ -10,6 +10,8 @@ mod cli;
 mod dashboard;
 mod list;
 #[cfg(feature = "native")]
+mod metric;
+#[cfg(feature = "native")]
 mod orders;
 use cli::Scenario;
 use rwg::{
@@ -146,6 +148,7 @@ fn open(s: Scenario, benchmark: bool) -> Window {
     rwg::register_scheme(AppSchemeHandler::new(Assets));
     #[cfg(feature = "native")]
     if let Scenario::App { count } = s {
+        rwg::register_behavior("metric", |_| metric::Metric::default());
         orders::install(count);
     }
     let body = match s {

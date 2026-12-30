@@ -20,6 +20,30 @@ fn click(doc: &mut Document, x: f32, y: f32) {
 fn first(doc: &Document, selector: &str) -> String {
     doc.dom().text_content(doc.query(selector).unwrap())
 }
+fn metric_value(doc: &Document) -> String {
+    #[cfg(not(feature = "native"))]
+    return first(doc, ".metric strong");
+    #[cfg(feature = "native")]
+    {
+        let labels = doc.query_all(".metric strong");
+        assert_eq!(labels.len(), dashboard::KPI_COUNT);
+        let dom = doc.dom();
+        let value = |node| dom.get_attribute(node, "aria-label").unwrap();
+        // The dashboard values repeat after 97 live ticks.
+        assert!((0..=97).any(|tick| {
+            labels
+                .iter()
+                .enumerate()
+                .all(|(k, &node)| dashboard::kpi_value(k, tick) == value(node))
+        }));
+        for &node in &labels {
+            assert!(doc.display_list().cmds().iter().any(|cmd| matches!(
+                cmd, rwg::gfx::DrawCmd::Text { run, .. } if &*run.text == value(node)
+            )));
+        }
+        value(labels[0]).to_owned()
+    }
+}
 fn row_count(doc: &Document) -> usize {
     #[cfg(feature = "virtual-parts")]
     {
@@ -109,9 +133,9 @@ fn check(s: Scenario) {
                     assert!(doc.query("#spinner.on").is_some());
                     std::thread::sleep(std::time::Duration::from_millis(115));
                     pump(doc);
-                    assert_ne!(first(doc, ".metric strong"), dashboard::KPIS[0].value);
+                    assert_ne!(metric_value(doc), dashboard::KPIS[0].value);
                     click(doc, 996., 32.);
-                    assert_eq!(first(doc, ".metric strong"), dashboard::KPIS[0].value);
+                    assert_eq!(metric_value(doc), dashboard::KPIS[0].value);
                     click(doc, 1216., 426.);
                     assert_eq!(doc.query_all(".plot:not(.hidden) .prev").len(), 24);
                     click(doc, 1216., 426.);

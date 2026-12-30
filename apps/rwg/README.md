@@ -55,7 +55,9 @@ The size recipe uses this toolchain for the unstable build-std flag.
 ## Optional dashboard builds
 
 The runner accepts two additional names with `--scenarios app`. Both
-use the same dashboard and replace only the body of the orders card.
+use the same dashboard. Each metric value is a fixed-size strong element
+with a Rust behavior that paints its accessible label. The Live timer
+updates those four labels without laying out the orders again.
 
 - `rwg-native` uses a Rust behavior to maintain real keyed DOM rows.
 - `rwg-virtual` uses a single host with the full scroll extent. Its Rust
