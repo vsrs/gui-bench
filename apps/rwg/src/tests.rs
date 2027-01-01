@@ -88,7 +88,7 @@ fn check(s: Scenario) {
     rwg::set_diagnostics(Diagnostics);
     open(s, true)
         .with_document(|doc| {
-            assert!(doc.title_chrome_mode().is_some());
+            assert_eq!(doc.title_chrome_mode().is_some(), cfg!(target_os = "linux"));
             let size = Size::new(1280., 800.);
             doc.set_viewport(size);
             pump(doc);
@@ -231,6 +231,22 @@ fn dashboard_input() {
 #[test]
 fn virtual_rows() {
     check(Scenario::List { count: 10000 })
+}
+
+#[test]
+fn logical_client_size_for_manual_and_benchmark_windows() {
+    for scenario in [Scenario::App { count: 30 }, Scenario::List { count: 30 }] {
+        for benchmark in [false, true] {
+            open(scenario, benchmark)
+                .with_document(|doc| {
+                    let limits = Size::new(1920., 1080.);
+                    let size = doc.content_size(&mut rwg::CrudeText, limits);
+                    assert_eq!(size.width, Some(dashboard::WINDOW.0));
+                    assert_eq!(size.height, Some(dashboard::WINDOW.1));
+                })
+                .unwrap();
+        }
+    }
 }
 
 #[test]

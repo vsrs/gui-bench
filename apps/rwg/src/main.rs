@@ -158,9 +158,9 @@ fn open(s: Scenario, benchmark: bool) -> Window {
         Scenario::App { count } => app(count),
         Scenario::List { .. } => list::page(),
     };
-    // A plain title lets the desktop supply its usual window decorations.
-    // In fakeland every pixel of the surface belongs to the measured viewport.
-    let title = if benchmark {
+    // Only the Linux runner needs the whole Wayland surface in fakeland.
+    // A plain title lets Windows include its frame outside the requested client.
+    let title = if benchmark && cfg!(target_os = "linux") {
         format!(
             "<title class=benchmark><span role=label>{}</span></title>",
             s.title()
@@ -168,9 +168,13 @@ fn open(s: Scenario, benchmark: bool) -> Window {
     } else {
         format!("<title>{}</title>", s.title())
     };
-    let html = format!("{title}<style>{}</style>{body}", include_str!("style.css"));
+    // Root CSS lengths size the client area in logical pixels at startup.
+    // The host applies the monitor scale and adds the window frame.
+    let (width, height) = dashboard::WINDOW;
+    let css = include_str!("style.css");
+    let html =
+        format!("{title}<style>{css}html {{ width:{width}px; height:{height}px }}</style>{body}");
     Window::builder()
-        .size(dashboard::WINDOW.0, dashboard::WINDOW.1)
         .base_url(rwg::Url::parse("app:///index.html").unwrap())
         .html(&html)
         .on_ready(move |_, doc| {

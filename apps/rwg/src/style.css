@@ -2,8 +2,8 @@
 title.benchmark { display:block; height:0; overflow:hidden }
 title.benchmark span { display:none }
 * { box-sizing:border-box }
-html, body { height:100%; margin:0; font:14px sans-serif; color:#111827 }
-body { display:flex; background:#f3f4f6 }
+html, body { margin:0; font:14px sans-serif; color:#111827 }
+body { height:100%; display:flex; background:#f3f4f6 }
 button { border:0; background:#4f46e5; color:white; border-radius:8px; padding:0; height:36px; width:100px; font-weight:600 }
 aside { width:240px; flex:none; background:#111827; color:white; display:flex; flex-direction:column }
 .brand, footer, nav button, header, .customer, .row, .heading, .compare, .filters label { display:flex; align-items:center }
