@@ -182,11 +182,26 @@ for (const item of document.querySelectorAll("nav button")) {
   });
 }
 $("#search").on("input", () => $("orders-card")?.componentUpdate());
-$("#export").on("click", () => $("#menu").classList.toggle("open"));
-$("#menu").on("click", () => {
-  $("#menu").classList.remove("open");
-  $("#export").focus();
+const exportButton = $("#export");
+const exportMenu = $("#menu");
+function closeExport() {
+  document.removeEventListener("mousedown", dismissExport, true);
+  exportMenu.classList.remove("open");
+  exportButton.focus();
+}
+function dismissExport(event) {
+  if (event.target.closest("#export, #menu")) return;
+  // Cancel the press before RWG moves focus or synthesizes a click on release.
+  event.preventDefault();
+  event.stopPropagation();
+  closeExport();
+}
+exportButton.on("click", () => {
+  if (exportMenu.classList.contains("open")) return closeExport();
+  exportMenu.classList.add("open");
+  document.addEventListener("mousedown", dismissExport, true);
 });
+exportMenu.on("click", closeExport);
 $("#live").on("change", event => {
   const active = event.target.checked;
   $("header .switch").classList.toggle("enabled",active);

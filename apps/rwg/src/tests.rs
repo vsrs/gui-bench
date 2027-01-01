@@ -311,6 +311,40 @@ fn switches_show_keyboard_focus_on_the_visible_track() {
 }
 
 #[test]
+fn export_menu_consumes_the_first_outside_press() {
+    rwg::set_diagnostics(Diagnostics);
+    open(Scenario::App { count: 30 }, true)
+        .with_document(|doc| {
+            doc.set_viewport(Size::new(dashboard::WINDOW.0, dashboard::WINDOW.1));
+            pump(doc);
+            let export = doc.query("#export").unwrap();
+            let search = doc.query("#search").unwrap();
+            for (x, y) in [
+                (816., 32.),   // search
+                (949., 384.),  // filter
+                (1202., 574.), // sort
+                (760., 620.),  // order row
+                (120., 364.),  // messages
+                (500., 32.),   // empty header
+            ] {
+                click(doc, 1148., 32.);
+                assert!(doc.query("#menu.open").is_some());
+                click(doc, x, y);
+                assert!(doc.query("#menu.open").is_none(), "outside at {x},{y}");
+                assert_eq!(doc.focused(), Some(export));
+                assert!(doc.query(".message").is_none());
+                assert_eq!(row_count(doc), 30);
+                assert!(doc.query("#sort.sorted").is_none());
+            }
+            click(doc, 816., 32.);
+            assert_eq!(doc.focused(), Some(search));
+            click(doc, 1202., 574.);
+            assert!(doc.query("#sort.sorted").is_some());
+        })
+        .unwrap();
+}
+
+#[test]
 fn export_menu_visibility_and_focus() {
     use rwg::events::{Code, NamedKey};
     rwg::set_diagnostics(Diagnostics);
